@@ -1,0 +1,72 @@
+graph TD
+    %% 定义样式
+    classDef phase fill:#e1f5fe,stroke:#01579b,stroke-width:2px,color:#01579b,font-weight:bold;
+    classDef inputs fill:#fff9c4,stroke:#fbc02d,stroke-length:2px;
+    classDef process fill:#e8f5e9,stroke:#2e7d32,stroke-width:1px;
+    classDef milestone fill:#ffe0b2,stroke:#f57c00,stroke-width:2px,font-weight:bold;
+    classDef output fill:#d1c4e9,stroke:#512da8,stroke-width:2px;
+
+    %% --- 第一阶段：系统构建 ---
+    subgraph Phase1 [阶段一：系统构建 - 创建'细胞工厂']
+        direction TB
+        EColi[底盘细胞: 大肠杆菌 E. coli]:::inputs
+        Precursor(外部添加前体: 4-巯基苯胺):::inputs
+
+        subgraph ThreePlasmids [核心技术: 三质粒系统]
+            P1(质粒一: 生物合成模块<br>CysM-NiSat4基因):::process
+            P2(质粒二: 编码模块<br>正交翻译系统 OTS/tRNA/合成酶):::process
+            P3(质粒三: 支架模块<br>LmrR蛋白基因 V15TAG位点):::process
+        end
+
+        CellFactory(细胞工厂内部流程):::process
+        
+        P1 -->|体内转化| ncAA合成(pAPhC)
+        P2 -->|识别TAG| ncAA合成(pAPhC)
+        P3 -->|提供支架| ncAA合成(pAPhC)
+        Precursor --> CellFactory
+        EColi --> ThreePlasmids --> CellFactory
+
+        CellFactory --> |pAPhC精确插入LmrR V15位点| InitialEnzyme(初始人工酶: SFC_V15pAPhC):::milestone
+    end
+
+    %% --- 第二阶段：功能验证与优化 ---
+    subgraph Phase2 [阶段二：功能验证与优化 - '测试-学习'循环]
+        direction TB
+        InitialTest[初始催化测试: 不对称F-C烷基化反应]:::process
+        InitialResult(初始结果: 活性与对映选择性不理想 74% e.e.):::inputs
+
+        InitialEnzyme --> InitialTest --> InitialResult
+
+        subgraph DirectedEvolution [定向进化 (DBTL循环)]
+            Round1(第一轮: 筛选pAPhC最佳插入位点):::process
+            Round23(第二/三轮: 关键位点定点饱和突变<br>优化底物结合微环境):::process
+            
+            InitialResult --> Round1 --> Round23
+            Round23 -.->|迭代优化| Round1
+        end
+
+        Round23 --> FinalMutant(最优突变体: SFC4.0):::milestone
+        FinalStats(最终指标: 95% e.e., 98% 产率):::output
+        FinalMutant --- FinalStats
+    end
+
+    %% --- 第三阶段：机制探究与应用拓展 ---
+    subgraph Phase3 [阶段三：机制探究与应用拓展]
+        direction LR
+        FinalMutant --> Mechanism[机制探究: 分子动力学模拟]:::process
+        FinalMutant --> Scope[底物普适性研究]:::process
+        FinalMutant --> Cascade[应用: 人工酶-天然酶级联反应]:::process
+
+        Mechanism --> MechResult(揭示R型产物选择性机制<br>氢键与结合口袋差异):::output
+        Scope --> ScopeResult(证明良好的底物适用范围<br>多种烯醛和吲哚衍生物):::output
+        
+        NatEnzyme(天然转氨酶):::inputs --> Cascade
+        Cascade --> CascadeResult(成功合成高价值非天然产物<br>手性吲哚乙胺):::output
+    end
+
+    %% --- 连接各阶段 ---
+    Phase1 ==> Phase2
+    Phase2 ==> Phase3
+
+    %% 应用样式
+    class Phase1,Phase2,Phase3 phase;
